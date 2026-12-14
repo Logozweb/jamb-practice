@@ -177,21 +177,23 @@ if (isSocketOrNamedPipe) {
     console.log('====================================================');
     console.log('   JAMB PRACTICE CBT PLATFORM - PRODUCTION SERVER   ');
     console.log('====================================================');
-    console.log(`> Server running on Passenger socket: ${PORT}`);
-    console.log(`> Environment:      production`);
-    console.log(`> Database:         SQLite (server/jamb_practice.db)`);
-    console.log(`> Frontend assets:  dist/`);
+    console.log('> Server running on Passenger socket');
+    console.log('> Environment:      production');
+    console.log('> Database:         SQLite (server/jamb_practice.db)');
+    console.log('> Frontend assets:  dist/');
     console.log('====================================================\n');
   });
 } else {
   server.listen(PORT, HOST, () => {
+    const addressInfo = server.address();
+    const listeningPort = typeof addressInfo === 'object' && addressInfo ? addressInfo.port : 3000;
     console.log('====================================================');
     console.log('   JAMB PRACTICE CBT PLATFORM - PRODUCTION SERVER   ');
     console.log('====================================================');
-    console.log(`> Server running on: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
-    console.log(`> Environment:      production`);
-    console.log(`> Database:         SQLite (server/jamb_practice.db)`);
-    console.log(`> Frontend assets:  dist/`);
+    console.log(`> Server listening on port ${listeningPort}`);
+    console.log('> Environment:      production');
+    console.log('> Database:         SQLite (server/jamb_practice.db)');
+    console.log('> Frontend assets:  dist/');
     console.log('====================================================\n');
   });
 }

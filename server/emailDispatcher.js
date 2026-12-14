@@ -5,6 +5,21 @@ import * as db from './database.js';
 
 const TOKEN_FILE = path.resolve(process.cwd(), '.gmail-token.json');
 
+function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function stripHeaderNewlines(value) {
+  if (value === null || value === undefined) return '';
+  return String(value).replace(/[\r\n]+/g, ' ').trim();
+}
+
 export function getSavedGmailToken() {
   try {
     if (fs.existsSync(TOKEN_FILE)) {
@@ -43,14 +58,14 @@ export function buildEmailHtml(candidateName, otpCode) {
       </div>
       <div style="padding: 20px 0; background-color: white; border-radius: 8px; margin-top: 15px; border: 1px solid #e0e0e0; padding: 15px;">
         <p style="margin: 0 0 10px; font-size: 14px; color: #333;">
-          Dear <strong>${candidateName || 'Candidate'}</strong>,
+          Dear <strong>${escapeHtml(candidateName || 'Candidate')}</strong>,
         </p>
         <p style="margin: 0 0 15px; font-size: 14px; color: #555;">
           Your 6-digit security verification OTP code is:
         </p>
         <div style="background: #e8f5e9; border: 2px dashed #006633; border-radius: 8px; padding: 15px; text-align: center; margin: 15px 0;">
           <span style="font-size: 32px; font-weight: bold; font-family: monospace; letter-spacing: 6px; color: #006633;">
-            ${otpCode}
+            ${escapeHtml(otpCode)}
           </span>
         </div>
         <p style="margin: 10px 0 0; font-size: 12px; color: #777;">
@@ -66,7 +81,7 @@ export function buildEmailHtml(candidateName, otpCode) {
 
 export function buildWelcomeEmailHtml(candidate) {
   const subjectsList = Array.isArray(candidate.selectedSubjects)
-    ? candidate.selectedSubjects.map(s => String(s).toUpperCase()).join(' • ')
+    ? candidate.selectedSubjects.map(s => escapeHtml(String(s).toUpperCase())).join(' • ')
     : 'ENGLISH • MATHEMATICS • PHYSICS • CHEMISTRY';
 
   return `
@@ -79,7 +94,7 @@ export function buildWelcomeEmailHtml(candidate) {
 
       <div style="padding: 20px; background-color: white; border-radius: 8px; margin-top: 15px; border: 1px solid #e0e0e0;">
         <p style="margin: 0 0 12px; font-size: 14px; color: #333;">
-          Dear <strong>${candidate.name || 'Candidate'}</strong>,
+          Dear <strong>${escapeHtml(candidate.name || 'Candidate')}</strong>,
         </p>
         <p style="margin: 0 0 15px; font-size: 13px; color: #555; line-height: 1.5;">
           Your profile on the <strong>Independent UTME CBT Simulator</strong> has been successfully registered. You can now access your practice registration slip and institutional choices.
@@ -89,23 +104,23 @@ export function buildWelcomeEmailHtml(candidate) {
           <table style="width: 100%; font-size: 12px; color: #333; border-collapse: collapse;">
             <tr>
               <td style="padding: 4px 0; color: #666;">Candidate Practice ID:</td>
-              <td style="padding: 4px 0; font-weight: bold; font-family: monospace; color: #006633;">${candidate.practiceId || 'SIM-2026-7841'}</td>
+              <td style="padding: 4px 0; font-weight: bold; font-family: monospace; color: #006633;">${escapeHtml(candidate.practiceId || 'SIM-2026-7841')}</td>
             </tr>
             <tr>
               <td style="padding: 4px 0; color: #666;">Registration Number:</td>
-              <td style="padding: 4px 0; font-weight: bold; font-family: monospace;">${candidate.regNumber}</td>
+              <td style="padding: 4px 0; font-weight: bold; font-family: monospace;">${escapeHtml(candidate.regNumber)}</td>
             </tr>
             <tr>
               <td style="padding: 4px 0; color: #666;">Virtual Desk:</td>
-              <td style="padding: 4px 0; font-weight: bold;">${candidate.seatNumber || 'Virtual Desk 14'}</td>
+              <td style="padding: 4px 0; font-weight: bold;">${escapeHtml(candidate.seatNumber || 'Virtual Desk 14')}</td>
             </tr>
             <tr>
               <td style="padding: 4px 0; color: #666;">Target Programme:</td>
-              <td style="padding: 4px 0; font-weight: bold;">${candidate.targetCourse || 'Degree Programme'}</td>
+              <td style="padding: 4px 0; font-weight: bold;">${escapeHtml(candidate.targetCourse || 'Degree Programme')}</td>
             </tr>
             <tr>
               <td style="padding: 4px 0; color: #666;">1st Choice Institution:</td>
-              <td style="padding: 4px 0;">${candidate.firstChoice?.institution || 'University of Ibadan'}</td>
+              <td style="padding: 4px 0;">${escapeHtml(candidate.firstChoice?.institution || 'University of Ibadan')}</td>
             </tr>
             <tr>
               <td style="padding: 4px 0; color: #666;">UTME Subjects:</td>
@@ -115,7 +130,7 @@ export function buildWelcomeEmailHtml(candidate) {
         </div>
 
         <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px; margin: 15px 0; font-size: 12px; color: #92400e; line-height: 1.4;">
-          <strong>Quick Login Tip:</strong> You can log into your portal anytime using your registered Email (<code>${candidate.email}</code>) or your Practice ID (<code>${candidate.practiceId || 'SIM-2026-7841'}</code>).
+          <strong>Quick Login Tip:</strong> You can log into your portal anytime using your registered Email (<code>${escapeHtml(candidate.email)}</code>) or your Practice ID (<code>${escapeHtml(candidate.practiceId || 'SIM-2026-7841')}</code>).
         </div>
 
         <p style="margin: 15px 0 0; font-size: 12px; color: #666; line-height: 1.4;">
@@ -151,12 +166,12 @@ export function buildPaymentReceiptEmailHtml({ candidate, amountNaira = 50, refe
           </div>
           <div style="text-align: right;">
             <span style="font-size: 11px; color: #666; text-transform: uppercase;">Amount Paid:</span><br/>
-            <strong style="color: #006633; font-size: 18px;">₦${amountNaira}.00</strong>
+            <strong style="color: #006633; font-size: 18px;">₦${escapeHtml(amountNaira)}.00</strong>
           </div>
         </div>
 
         <p style="margin: 0 0 12px; font-size: 14px; color: #333;">
-          Dear <strong>${candidate.name || 'Candidate'}</strong>,
+          Dear <strong>${escapeHtml(candidate.name || 'Candidate')}</strong>,
         </p>
         <p style="margin: 0 0 15px; font-size: 13px; color: #555; line-height: 1.5;">
           Thank you for activating your examination practice license. Your transaction was verified successfully via Paystack and your candidate profile now has full, unrestricted access to all mock tests and scoring analytics.
@@ -166,23 +181,23 @@ export function buildPaymentReceiptEmailHtml({ candidate, amountNaira = 50, refe
           <table style="width: 100%; font-size: 12px; color: #333; border-collapse: collapse;">
             <tr>
               <td style="padding: 5px 0; color: #64748b;">License Item:</td>
-              <td style="padding: 5px 0; font-weight: bold; color: #0f172a;">${itemName}</td>
+              <td style="padding: 5px 0; font-weight: bold; color: #0f172a;">${escapeHtml(itemName)}</td>
             </tr>
             <tr>
               <td style="padding: 5px 0; color: #64748b;">Candidate Practice ID:</td>
-              <td style="padding: 5px 0; font-weight: bold; font-family: monospace; color: #006633;">${candidate.practiceId || 'SIM-2026-7841'}</td>
+              <td style="padding: 5px 0; font-weight: bold; font-family: monospace; color: #006633;">${escapeHtml(candidate.practiceId || 'SIM-2026-7841')}</td>
             </tr>
             <tr>
               <td style="padding: 5px 0; color: #64748b;">Registration Number:</td>
-              <td style="padding: 5px 0; font-weight: bold; font-family: monospace;">${candidate.regNumber}</td>
+              <td style="padding: 5px 0; font-weight: bold; font-family: monospace;">${escapeHtml(candidate.regNumber)}</td>
             </tr>
             <tr>
               <td style="padding: 5px 0; color: #64748b;">Paystack Reference:</td>
-              <td style="padding: 5px 0; font-family: monospace; font-size: 11px; color: #334155;">${reference}</td>
+              <td style="padding: 5px 0; font-family: monospace; font-size: 11px; color: #334155;">${escapeHtml(reference)}</td>
             </tr>
             <tr>
               <td style="padding: 5px 0; color: #64748b;">Transaction Date:</td>
-              <td style="padding: 5px 0;">${formattedDate}</td>
+              <td style="padding: 5px 0;">${escapeHtml(formattedDate)}</td>
             </tr>
             <tr>
               <td style="padding: 5px 0; color: #64748b;">Payment Method:</td>
@@ -233,9 +248,9 @@ export async function dispatchEmail({
   const dbSettings = db.getEmailSettingsFromDb();
   const effectiveSmtp = (smtpConfig && smtpConfig.user && smtpConfig.pass) ? smtpConfig : dbSettings.smtp;
   const effectiveResendKey = resendApiKey || dbSettings.resendApiKey || env.RESEND_API_KEY || process.env.RESEND_API_KEY;
-  const effectiveSenderName = dbSettings.senderName || 'CBT Simulation Platform';
+  const effectiveSenderName = stripHeaderNewlines(dbSettings.senderName || 'CBT Simulation Platform');
 
-  const mailSubject = subject || dbSettings.subjectLine || 'CBT Simulation Platform - Verification Security Code';
+  const mailSubject = stripHeaderNewlines(subject || dbSettings.subjectLine || 'CBT Simulation Platform - Verification Security Code');
   const html = customHtml || buildEmailHtml(candidateName, otpCode);
   const outboxCode = otpCode || (customHtml ? 'SYSTEM' : 'N/A');
 
@@ -506,7 +521,7 @@ export function buildAppealDecisionEmailHtml({ candidate, action, notes }) {
         </div>
 
         <p style="margin: 0 0 12px; font-size: 14px; color: #333;">
-          Dear <strong>${candidate.name || 'Candidate'}</strong>,
+          Dear <strong>${escapeHtml(candidate.name || 'Candidate')}</strong>,
         </p>
 
         <p style="margin: 0 0 15px; font-size: 13px; color: #555; line-height: 1.5;">
@@ -523,20 +538,20 @@ export function buildAppealDecisionEmailHtml({ candidate, action, notes }) {
           <table style="width: 100%; font-size: 12px; color: #333; border-collapse: collapse;">
             <tr>
               <td style="padding: 4px 0; color: #666;">Candidate Practice ID:</td>
-              <td style="padding: 4px 0; font-weight: bold; font-family: monospace;">${candidate.practiceId || 'SIM-2026-7841'}</td>
+              <td style="padding: 4px 0; font-weight: bold; font-family: monospace;">${escapeHtml(candidate.practiceId || 'SIM-2026-7841')}</td>
             </tr>
             <tr>
               <td style="padding: 4px 0; color: #666;">Registration Number:</td>
-              <td style="padding: 4px 0; font-weight: bold; font-family: monospace;">${candidate.regNumber}</td>
+              <td style="padding: 4px 0; font-weight: bold; font-family: monospace;">${escapeHtml(candidate.regNumber)}</td>
             </tr>
             <tr>
               <td style="padding: 4px 0; color: #666;">Determination:</td>
-              <td style="padding: 4px 0; font-weight: bold; color: ${headerColor};">${statusLabel}</td>
+              <td style="padding: 4px 0; font-weight: bold; color: ${headerColor};">${escapeHtml(statusLabel)}</td>
             </tr>
             ${notes ? `
             <tr>
               <td style="padding: 6px 0 2px 0; color: #666; vertical-align: top;">Reviewer Notes:</td>
-              <td style="padding: 6px 0 2px 0; font-style: italic; color: #475569;">"${notes}"</td>
+              <td style="padding: 6px 0 2px 0; font-style: italic; color: #475569;">"${escapeHtml(notes)}"</td>
             </tr>
             ` : ''}
           </table>
@@ -606,34 +621,34 @@ export function buildTicketAckEmailHtml({ candidate, ticket }) {
 
       <div style="padding: 20px; background-color: white; border-radius: 8px; margin-top: 15px; border: 1px solid #e0e0e0;">
         <div style="display: inline-block; background-color: #e0f2fe; color: #0369a1; padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: bold; margin-bottom: 15px; letter-spacing: 0.5px;">
-          TICKET ID: ${ticket.id} • STATUS: OPEN
+          TICKET ID: ${escapeHtml(ticket.id)} • STATUS: OPEN
         </div>
 
         <p style="margin: 0 0 12px; font-size: 14px; color: #333;">
-          Dear <strong>${candidate.name || 'Candidate'}</strong>,
+          Dear <strong>${escapeHtml(candidate.name || 'Candidate')}</strong>,
         </p>
 
         <p style="margin: 0 0 15px; font-size: 13px; color: #555; line-height: 1.5;">
-          We have received your support inquiry regarding <strong>"${ticket.subject}"</strong>. A support officer is reviewing your submission and will provide a resolution shortly.
+          We have received your support inquiry regarding <strong>"${escapeHtml(ticket.subject)}"</strong>. A support officer is reviewing your submission and will provide a resolution shortly.
         </p>
 
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin: 15px 0;">
           <table style="width: 100%; font-size: 12px; color: #333; border-collapse: collapse;">
             <tr>
               <td style="padding: 4px 0; color: #666;">Tracking Ticket:</td>
-              <td style="padding: 4px 0; font-weight: bold; font-family: monospace; color: #0369a1;">${ticket.id}</td>
+              <td style="padding: 4px 0; font-weight: bold; font-family: monospace; color: #0369a1;">${escapeHtml(ticket.id)}</td>
             </tr>
             <tr>
               <td style="padding: 4px 0; color: #666;">Practice ID:</td>
-              <td style="padding: 4px 0; font-weight: bold; font-family: monospace;">${candidate.practiceId || 'N/A'}</td>
+              <td style="padding: 4px 0; font-weight: bold; font-family: monospace;">${escapeHtml(candidate.practiceId || 'N/A')}</td>
             </tr>
             <tr>
               <td style="padding: 4px 0; color: #666;">Category:</td>
-              <td style="padding: 4px 0; font-weight: bold; text-transform: uppercase;">${ticket.category}</td>
+              <td style="padding: 4px 0; font-weight: bold; text-transform: uppercase;">${escapeHtml(ticket.category)}</td>
             </tr>
             <tr>
               <td style="padding: 6px 0 2px 0; color: #666; vertical-align: top;">Submitted Message:</td>
-              <td style="padding: 6px 0 2px 0; font-style: italic; color: #475569;">"${ticket.message}"</td>
+              <td style="padding: 6px 0 2px 0; font-style: italic; color: #475569;">"${escapeHtml(ticket.message)}"</td>
             </tr>
           </table>
         </div>
@@ -686,27 +701,27 @@ export function buildTicketReplyEmailHtml({ candidate, ticket, reply }) {
 
       <div style="padding: 20px; background-color: white; border-radius: 8px; margin-top: 15px; border: 1px solid #e0e0e0;">
         <div style="display: inline-block; background-color: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: bold; margin-bottom: 15px; letter-spacing: 0.5px;">
-          TICKET ID: ${ticket.id} • RESOLUTION DISPATCHED
+          TICKET ID: ${escapeHtml(ticket.id)} • RESOLUTION DISPATCHED
         </div>
 
         <p style="margin: 0 0 12px; font-size: 14px; color: #333;">
-          Dear <strong>${candidate.name || 'Candidate'}</strong>,
+          Dear <strong>${escapeHtml(candidate.name || 'Candidate')}</strong>,
         </p>
 
         <p style="margin: 0 0 15px; font-size: 13px; color: #555; line-height: 1.5;">
-          An administrator has reviewed your inquiry (<strong>"${ticket.subject}"</strong>) and provided the official resolution below:
+          An administrator has reviewed your inquiry (<strong>"${escapeHtml(ticket.subject)}"</strong>) and provided the official resolution below:
         </p>
 
         <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 16px; margin: 15px 0;">
           <strong style="color: #166534; font-size: 12px; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Official Administrator Response:</strong>
           <div style="font-size: 13px; color: #14532d; line-height: 1.6; white-space: pre-wrap;">
-${reply}
+${escapeHtml(reply)}
           </div>
         </div>
 
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin: 15px 0; font-size: 12px; color: #64748b;">
-          <div><strong>Ticket ID:</strong> ${ticket.id}</div>
-          <div style="margin-top: 4px;"><strong>Your Original Inquiry:</strong> "${ticket.message}"</div>
+          <div><strong>Ticket ID:</strong> ${escapeHtml(ticket.id)}</div>
+          <div style="margin-top: 4px;"><strong>Your Original Inquiry:</strong> "${escapeHtml(ticket.message)}"</div>
         </div>
 
         <p style="margin: 15px 0 0; font-size: 12px; color: #555; line-height: 1.5;">
@@ -745,7 +760,7 @@ export async function dispatchTicketReplyEmail({ candidate, ticket, reply, env =
 
 export function buildAdminNewRegistrationNotificationHtml({ candidate, adminUrl = 'https://jamb.pauladisa.com/letustalk1' }) {
   const subjectsList = Array.isArray(candidate.selectedSubjects)
-    ? candidate.selectedSubjects.map(s => String(s).toUpperCase()).join(' • ')
+    ? candidate.selectedSubjects.map(s => escapeHtml(String(s).toUpperCase())).join(' • ')
     : 'ENGLISH • MATHEMATICS • PHYSICS • CHEMISTRY';
 
   const regTimestamp = new Date().toLocaleString('en-NG', {
@@ -754,10 +769,12 @@ export function buildAdminNewRegistrationNotificationHtml({ candidate, adminUrl 
     timeStyle: 'medium'
   });
 
-  const firstChoiceInst = candidate.firstChoice?.institution || candidate.firstChoiceInstitution || 'Not Specified';
-  const firstChoiceCourse = candidate.firstChoice?.course || candidate.firstChoiceCourse || candidate.targetCourse || 'Not Specified';
-  const secondChoiceInst = candidate.secondChoice?.institution || candidate.secondChoiceInstitution || 'Not Specified';
-  const secondChoiceCourse = candidate.secondChoice?.course || candidate.secondChoiceCourse || 'Not Specified';
+  const firstChoiceInst = escapeHtml(candidate.firstChoice?.institution || candidate.firstChoiceInstitution || 'Not Specified');
+  const firstChoiceCourse = escapeHtml(candidate.firstChoice?.course || candidate.firstChoiceCourse || candidate.targetCourse || 'Not Specified');
+  const secondChoiceInst = escapeHtml(candidate.secondChoice?.institution || candidate.secondChoiceInstitution || 'Not Specified');
+  const secondChoiceCourse = escapeHtml(candidate.secondChoice?.course || candidate.secondChoiceCourse || 'Not Specified');
+  const safeAdminUrl = escapeHtml(adminUrl);
+  const safeEmail = escapeHtml(candidate.email || 'N/A');
 
   return `
     <div style="font-family: Arial, sans-serif; max-width: 580px; padding: 24px; border: 1.5px solid #006633; border-radius: 12px; margin: auto; background-color: #fafafa;">
@@ -787,33 +804,33 @@ export function buildAdminNewRegistrationNotificationHtml({ candidate, adminUrl 
           <table style="width: 100%; font-size: 12px; color: #334155; border-collapse: collapse;">
             <tr style="border-bottom: 1px solid #f1f5f9;">
               <td style="padding: 7px 0; color: #64748b; font-weight: 600; width: 38%;">Candidate Full Name:</td>
-              <td style="padding: 7px 0; font-weight: bold; color: #0f172a; font-size: 13px;">${candidate.name || 'Candidate'}</td>
+              <td style="padding: 7px 0; font-weight: bold; color: #0f172a; font-size: 13px;">${escapeHtml(candidate.name || 'Candidate')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #f1f5f9;">
               <td style="padding: 7px 0; color: #64748b; font-weight: 600;">Practice ID:</td>
-              <td style="padding: 7px 0; font-weight: bold; font-family: monospace; color: #006633; font-size: 13px;">${candidate.practiceId || 'Pending'}</td>
+              <td style="padding: 7px 0; font-weight: bold; font-family: monospace; color: #006633; font-size: 13px;">${escapeHtml(candidate.practiceId || 'Pending')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #f1f5f9;">
               <td style="padding: 7px 0; color: #64748b; font-weight: 600;">Registration Number:</td>
-              <td style="padding: 7px 0; font-weight: bold; font-family: monospace; color: #334155;">${candidate.regNumber || 'Pending'}</td>
+              <td style="padding: 7px 0; font-weight: bold; font-family: monospace; color: #334155;">${escapeHtml(candidate.regNumber || 'Pending')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #f1f5f9;">
               <td style="padding: 7px 0; color: #64748b; font-weight: 600;">Email Address:</td>
               <td style="padding: 7px 0; font-family: monospace; color: #0284c7;">
-                <a href="mailto:${candidate.email}" style="color: #0284c7; text-decoration: none;">${candidate.email || 'N/A'}</a>
+                <a href="mailto:${safeEmail}" style="color: #0284c7; text-decoration: none;">${safeEmail}</a>
               </td>
             </tr>
             <tr style="border-bottom: 1px solid #f1f5f9;">
               <td style="padding: 7px 0; color: #64748b; font-weight: 600;">Phone Number:</td>
-              <td style="padding: 7px 0; font-family: monospace;">${candidate.phone || 'Not Provided'}</td>
+              <td style="padding: 7px 0; font-family: monospace;">${escapeHtml(candidate.phone || 'Not Provided')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #f1f5f9;">
               <td style="padding: 7px 0; color: #64748b; font-weight: 600;">State &amp; LGA:</td>
-              <td style="padding: 7px 0;">${candidate.stateOfOrigin || candidate.state || 'N/A'}, ${candidate.lga || 'N/A'}</td>
+              <td style="padding: 7px 0;">${escapeHtml(candidate.stateOfOrigin || candidate.state || 'N/A')}, ${escapeHtml(candidate.lga || 'N/A')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #f1f5f9;">
               <td style="padding: 7px 0; color: #64748b; font-weight: 600;">Assigned Virtual Desk:</td>
-              <td style="padding: 7px 0; font-weight: 600;">${candidate.seatNumber || 'Virtual Desk'}</td>
+              <td style="padding: 7px 0; font-weight: 600;">${escapeHtml(candidate.seatNumber || 'Virtual Desk')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #f1f5f9;">
               <td style="padding: 7px 0; color: #64748b; font-weight: 600;">Registered Subjects (4):</td>
@@ -829,19 +846,19 @@ export function buildAdminNewRegistrationNotificationHtml({ candidate, adminUrl 
             </tr>
             <tr>
               <td style="padding: 7px 0; color: #64748b; font-weight: 600;">Registration Timestamp:</td>
-              <td style="padding: 7px 0; color: #64748b; font-size: 11px;">${regTimestamp} (WAT)</td>
+              <td style="padding: 7px 0; color: #64748b; font-size: 11px;">${escapeHtml(regTimestamp)} (WAT)</td>
             </tr>
           </table>
         </div>
 
         <!-- Call to Action Button -->
         <div style="text-align: center; margin: 24px 0 12px;">
-          <a href="${adminUrl}" style="background-color: #006633; color: #ffffff; text-decoration: none; padding: 13px 28px; border-radius: 8px; font-weight: bold; font-size: 13px; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+          <a href="${safeAdminUrl}" style="background-color: #006633; color: #ffffff; text-decoration: none; padding: 13px 28px; border-radius: 8px; font-weight: bold; font-size: 13px; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
             Review in Admin Console &rarr;
           </a>
         </div>
         <div style="text-align: center; font-size: 11px; color: #94a3b8;">
-          Admin Link: <a href="${adminUrl}" style="color: #64748b; font-family: monospace;">${adminUrl}</a>
+          Admin Link: <a href="${safeAdminUrl}" style="color: #64748b; font-family: monospace;">${safeAdminUrl}</a>
         </div>
       </div>
 
