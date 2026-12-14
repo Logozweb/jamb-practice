@@ -24,20 +24,28 @@ import { fetchPublicPaymentSettings } from '../services/paymentService';
 
 const ExamContext = createContext(null);
 
+const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+const STUDENT_ACTIVITY_KEY = 'jamb_last_activity_at';
+const ADMIN_ACTIVITY_KEY = 'jamb_admin_last_activity_at';
+
 export const ExamProvider = ({ children }) => {
   // Candidate Accounts & Auth State (Real Data only - no mock accounts)
   const sanitizeCandidate = (c) => {
     if (!c) return c;
     const { nin, password, ...rest } = c;
+    const normalizedStatus = rest.status || 'Pending';
+    const isSanctionedStatus = normalizedStatus === 'Suspended' || normalizedStatus === 'Banned';
     return {
       ...rest,
+      status: normalizedStatus,
       examDate: 'Flexible / Unlimited On-Demand',
       examTime: 'Self-Paced Practice (Unlimited Attempts)',
       gender: rest.gender || 'Not Specified',
       dob: rest.dob || '2006-05-15',
       phone: rest.phone || '080' + Math.floor(10000000 + Math.random() * 90000000),
       subjectChangeCount: Number(rest.subjectChangeCount || 0),
-      quickTrialUsed: Boolean(rest.quickTrialUsed)
+      quickTrialUsed: Boolean(rest.quickTrialUsed),
+      malpracticeBlocked: isSanctionedStatus ? Boolean(rest.malpracticeBlocked ?? true) : false
     };
   };
 
@@ -461,6 +469,16 @@ export const ExamProvider = ({ children }) => {
       if (Array.isArray(dbCandidates)) {
         const sanitized = dbCandidates.map(sanitizeCandidate);
         setCandidates(sanitized);
+        const activeId = currentUser?.id || localStorage.getItem('jamb_active_candidate_id');
+        if (activeId) {
+          const freshActive = sanitized.find(c => c.id === activeId);
+          if (freshActive) {
+            setCurrentUser(freshActive);
+            if (Array.isArray(freshActive.selectedSubjects) && freshActive.selectedSubjects.length > 0) {
+              setSelectedSubjectIds(freshActive.selectedSubjects);
+            }
+          }
+        }
         return sanitized;
       }
     } catch (e) {
@@ -485,6 +503,7 @@ export const ExamProvider = ({ children }) => {
         try {
           localStorage.setItem('jamb_is_admin', 'true');
           localStorage.setItem('jamb_active_admin_id', remote.admin.id);
+          localStorage.setItem(ADMIN_ACTIVITY_KEY, String(Date.now()));
         } catch (e) {}
         await refreshCandidates();
         setPhase('admin');
@@ -505,6 +524,7 @@ export const ExamProvider = ({ children }) => {
       try {
         localStorage.setItem('jamb_is_admin', 'true');
         localStorage.setItem('jamb_active_admin_id', admin.id);
+        localStorage.setItem(ADMIN_ACTIVITY_KEY, String(Date.now()));
       } catch (e) {}
       await refreshCandidates();
       setPhase('admin');
@@ -514,17 +534,18 @@ export const ExamProvider = ({ children }) => {
     return { success: false, error: 'Invalid Administrator credentials. Please check your admin email and password.' };
   };
 
-  const adminLogout = () => {
+  const adminLogout = useCallback(() => {
     setIsAdminLoggedIn(false);
     setCurrentAdmin(null);
     try {
       localStorage.removeItem('jamb_is_admin');
       localStorage.removeItem('jamb_active_admin_id');
       localStorage.removeItem('jamb_admin_token');
+      localStorage.removeItem(ADMIN_ACTIVITY_KEY);
     } catch (e) {}
     apiLogoutAdmin();
     setPhase('admin-login');
-  };
+  }, []);
 
   const updateAdminPassword = (email, oldPassword, newPassword) => {
     const target = adminUsers.find(a => a.email.toLowerCase() === email.toLowerCase());
@@ -735,6 +756,7 @@ export const ExamProvider = ({ children }) => {
         setCurrentUser(sanitized);
         try {
           localStorage.setItem('jamb_active_candidate_id', sanitized.id);
+          localStorage.setItem(STUDENT_ACTIVITY_KEY, String(Date.now()));
         } catch (e) {}
         setSelectedSubjectIds(sanitized.selectedSubjects || ['english', 'biology', 'chemistry', 'physics']);
         setPhase('dashboard');
@@ -760,6 +782,7 @@ export const ExamProvider = ({ children }) => {
       setCurrentUser(candidate);
       try {
         localStorage.setItem('jamb_active_candidate_id', candidate.id);
+        localStorage.setItem(STUDENT_ACTIVITY_KEY, String(Date.now()));
       } catch (e) {}
       setSelectedSubjectIds(candidate.selectedSubjects || ['english', 'biology', 'chemistry', 'physics']);
       setPhase('dashboard');
@@ -835,6 +858,10 @@ export const ExamProvider = ({ children }) => {
 
     setCandidates(prev => [...prev, newCandidate]);
     setCurrentUser(newCandidate);
+    try {
+      localStorage.setItem('jamb_active_candidate_id', newCandidate.id);
+      localStorage.setItem(STUDENT_ACTIVITY_KEY, String(Date.now()));
+    } catch (e) {}
     setSelectedSubjectIds(newCandidate.selectedSubjects || ['english', 'mathematics', 'physics', 'chemistry']);
     setPhase('dashboard'); // Take the user directly into the candidate dashboard
 
@@ -845,10 +872,14 @@ export const ExamProvider = ({ children }) => {
   };
 
   // Auth: Logout
-  const logout = () => {
+  const logout = useCallback(() => {
     setCurrentUser(null);
+    try {
+      localStorage.removeItem('jamb_active_candidate_id');
+      localStorage.removeItem(STUDENT_ACTIVITY_KEY);
+    } catch (e) {}
     setPhase('login');
-  };
+  }, []);
 
   // CAPS Actions
   const acceptCapsAdmission = () => {
@@ -1406,6 +1437,152 @@ export const ExamProvider = ({ children }) => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [phase, isSubmitModalOpen, selectOption, goToNextQuestion, goToPrevQuestion, submitExam, toggleFlag, selectedSubjectIds, switchSubject]);
+
+  // ------------------------------------------------------------------
+  // 30-Minute Inactivity Auto-Logout (Candidate & Admin Sessions)
+  // ------------------------------------------------------------------
+  const lastActivityWriteRef = useRef(0);
+
+  useEffect(() => {
+    const isAdminSession = phase === 'admin' && isAdminLoggedIn;
+    const isStudentSession = Boolean(currentUser) && phase !== 'admin' && phase !== 'admin-login' && phase !== 'login' && phase !== 'register';
+
+    if (!isAdminSession && !isStudentSession) return;
+
+    const storageKey = isAdminSession ? ADMIN_ACTIVITY_KEY : STUDENT_ACTIVITY_KEY;
+
+    const performAutoLogout = () => {
+      if (isAdminSession) {
+        adminLogout();
+      } else {
+        logout();
+      }
+    };
+
+    const checkInactivity = () => {
+      try {
+        const stored = Number(localStorage.getItem(storageKey) || 0);
+        if (stored > 0 && Date.now() - stored >= INACTIVITY_TIMEOUT_MS) {
+          performAutoLogout();
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    };
+
+    // Check immediately on mount/session restore
+    if (checkInactivity()) return;
+
+    // Seed timestamp if none exists yet
+    try {
+      if (!localStorage.getItem(storageKey)) {
+        const now = Date.now();
+        localStorage.setItem(storageKey, String(now));
+        lastActivityWriteRef.current = now;
+      }
+    } catch (e) {}
+
+    const recordActivity = () => {
+      const now = Date.now();
+      if (now - lastActivityWriteRef.current < 15000) return;
+      lastActivityWriteRef.current = now;
+      try {
+        localStorage.setItem(storageKey, String(now));
+      } catch (e) {}
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'hidden') return;
+      if (!checkInactivity()) {
+        recordActivity();
+      }
+    };
+
+    const activityEvents = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
+    activityEvents.forEach(evt => window.addEventListener(evt, recordActivity, { passive: true }));
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    const intervalId = setInterval(checkInactivity, 15000);
+
+    return () => {
+      clearInterval(intervalId);
+      activityEvents.forEach(evt => window.removeEventListener(evt, recordActivity));
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [phase, currentUser, isAdminLoggedIn, logout, adminLogout]);
+
+  // ------------------------------------------------------------------
+  // Real-Time Candidate Profile & Status Synchronization from Database
+  // Ensures any manual Admin status update (approval, reactivation,
+  // reinstatement, pending, suspension, disapproval, ban) immediately
+  // updates the entire student dashboard without requiring a hard reload.
+  // ------------------------------------------------------------------
+  useEffect(() => {
+    if (!currentUser?.id || currentUser.id === 'cand_demo_01') return;
+    if (phase === 'admin' || phase === 'admin-login' || phase === 'login' || phase === 'register') return;
+
+    let isCancelled = false;
+
+    const syncCandidateFromDb = async () => {
+      try {
+        const freshCand = await apiGetCandidateById(currentUser.id);
+        if (isCancelled || !freshCand || !freshCand.id) return;
+
+        const freshSanitized = sanitizeCandidate(freshCand);
+        const prev = currentUser;
+
+        const hasProfileChanged =
+          freshSanitized.status !== prev.status ||
+          freshSanitized.appealStatus !== prev.appealStatus ||
+          freshSanitized.disapprovalReason !== prev.disapprovalReason ||
+          freshSanitized.malpracticeBlocked !== prev.malpracticeBlocked ||
+          Number(freshSanitized.subjectChangeCount || 0) !== Number(prev.subjectChangeCount || 0) ||
+          Boolean(freshSanitized.quickTrialUsed) !== Boolean(prev.quickTrialUsed) ||
+          freshSanitized.paymentReference !== prev.paymentReference ||
+          freshSanitized.name !== prev.name ||
+          freshSanitized.targetCourse !== prev.targetCourse ||
+          JSON.stringify(freshSanitized.selectedSubjects) !== JSON.stringify(prev.selectedSubjects);
+
+        if (hasProfileChanged) {
+          setCurrentUser(freshSanitized);
+          setCandidates(prevList => prevList.map(c => (c.id === freshSanitized.id ? freshSanitized : c)));
+          if (Array.isArray(freshSanitized.selectedSubjects) && freshSanitized.selectedSubjects.length === 4) {
+            setSelectedSubjectIds(freshSanitized.selectedSubjects);
+          }
+
+          // If student is actively in an exam and admin sanctioned them, return to dashboard to display restriction
+          if (
+            phase === 'active' &&
+            (freshSanitized.status === 'Suspended' || freshSanitized.status === 'Banned' || freshSanitized.status === 'Disapproved')
+          ) {
+            setIsTimerRunning(false);
+            setPhase('dashboard');
+          }
+        }
+      } catch (err) {
+        // Silent fallback when offline
+      }
+    };
+
+    const handleFocusSync = () => {
+      if (document.visibilityState !== 'hidden') {
+        syncCandidateFromDb();
+      }
+    };
+
+    window.addEventListener('focus', handleFocusSync);
+    document.addEventListener('visibilitychange', handleFocusSync);
+    const pollId = setInterval(syncCandidateFromDb, 10000);
+
+    return () => {
+      isCancelled = true;
+      clearInterval(pollId);
+      window.removeEventListener('focus', handleFocusSync);
+      document.removeEventListener('visibilitychange', handleFocusSync);
+    };
+  }, [currentUser, phase]);
 
   return (
     <ExamContext.Provider

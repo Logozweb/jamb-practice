@@ -1197,7 +1197,30 @@ export function adminUpdateCandidate(id, updates = {}) {
   const profileCode = updates.profileCode !== undefined ? String(updates.profileCode).trim() : candidate.profileCode;
   const seatNumber = updates.seatNumber !== undefined ? String(updates.seatNumber).trim() : candidate.seatNumber;
   const status = updates.status !== undefined ? String(updates.status).trim() : candidate.status;
-  const disapprovalReason = updates.disapprovalReason !== undefined ? updates.disapprovalReason : candidate.disapprovalReason;
+  let disapprovalReason = updates.disapprovalReason !== undefined ? updates.disapprovalReason : candidate.disapprovalReason;
+  let appealStatus = updates.appealStatus !== undefined ? updates.appealStatus : candidate.appealStatus;
+
+  // Reconcile disapprovalReason & appealStatus when admin manually updates profile status
+  // (activation, reactivation, reinstatement, pending reset, or sanction)
+  if (updates.status !== undefined) {
+    if (status === 'Approved' || status === 'Pending') {
+      if (updates.disapprovalReason === undefined || status === 'Approved') {
+        disapprovalReason = null;
+      }
+      if (updates.appealStatus === undefined) {
+        appealStatus = null;
+      }
+    } else if (status === 'Banned') {
+      if (updates.appealStatus === undefined) {
+        appealStatus = 'banned';
+      }
+    } else if (status === 'Suspended' || status === 'Disapproved') {
+      if (updates.appealStatus === undefined && (appealStatus === 'reinstated' || appealStatus === 'banned' || appealStatus === 'require_payment')) {
+        appealStatus = null;
+      }
+    }
+  }
+
   const targetCourse = updates.targetCourse !== undefined ? String(updates.targetCourse).trim() : candidate.targetCourse;
   const faculty = updates.faculty !== undefined ? String(updates.faculty).trim() : candidate.faculty;
   const selectedSubjects = updates.selectedSubjects !== undefined ? updates.selectedSubjects : candidate.selectedSubjects;
@@ -1208,14 +1231,14 @@ export function adminUpdateCandidate(id, updates = {}) {
       UPDATE candidates SET
         name = ?, email = ?, phone = ?, gender = ?, dob = ?,
         state_of_origin = ?, lga = ?, reg_number = ?, practice_id = ?,
-        profile_code = ?, seat_number = ?, status = ?, disapproval_reason = ?,
+        profile_code = ?, seat_number = ?, status = ?, disapproval_reason = ?, appeal_status = ?,
         target_course = ?, faculty = ?, selected_subjects = ?, first_choice = ?,
         password = ?, updated_at = ?
       WHERE id = ?
     `).run(
       name, email, phone, gender, dob,
       stateOfOrigin, lga, regNumber, practiceId,
-      profileCode, seatNumber, status, disapprovalReason,
+      profileCode, seatNumber, status, disapprovalReason, appealStatus,
       targetCourse, faculty, JSON.stringify(selectedSubjects), JSON.stringify(firstChoice),
       passwordToSave, now, id
     );
@@ -1224,14 +1247,14 @@ export function adminUpdateCandidate(id, updates = {}) {
       UPDATE candidates SET
         name = ?, email = ?, phone = ?, gender = ?, dob = ?,
         state_of_origin = ?, lga = ?, reg_number = ?, practice_id = ?,
-        profile_code = ?, seat_number = ?, status = ?, disapproval_reason = ?,
+        profile_code = ?, seat_number = ?, status = ?, disapproval_reason = ?, appeal_status = ?,
         target_course = ?, faculty = ?, selected_subjects = ?, first_choice = ?,
         updated_at = ?
       WHERE id = ?
     `).run(
       name, email, phone, gender, dob,
       stateOfOrigin, lga, regNumber, practiceId,
-      profileCode, seatNumber, status, disapprovalReason,
+      profileCode, seatNumber, status, disapprovalReason, appealStatus,
       targetCourse, faculty, JSON.stringify(selectedSubjects), JSON.stringify(firstChoice),
       now, id
     );

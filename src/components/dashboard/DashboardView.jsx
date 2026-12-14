@@ -436,6 +436,8 @@ export const DashboardView = () => {
                       ? 'Candidate Profile Restricted (Disciplinary Board Action)'
                       : currentUser.appealStatus === 'pending'
                       ? 'Official Representation Under Administrative Review'
+                      : currentUser.status === 'Disapproved'
+                      ? 'Profile Disapproved: Administrative / Biometric Review'
                       : 'Session Suspended: Security Integrity Protocol'}
                   </h2>
                   <span className="px-2.5 py-0.5 rounded-full bg-rose-700 text-white text-[10px] font-black uppercase tracking-wider">
@@ -448,6 +450,12 @@ export const DashboardView = () => {
                   ) : currentUser.appealStatus === 'pending' ? (
                     <span>
                       Your official statement of explanation was received on <strong>{currentUser.appealDate ? new Date(currentUser.appealDate).toLocaleDateString() : 'recent date'}</strong> and is currently assigned to the Board for disciplinary review.
+                    </span>
+                  ) : currentUser.status === 'Disapproved' ? (
+                    <span>
+                      {currentUser.disapprovalReason
+                        ? <>Reason: <strong>{currentUser.disapprovalReason}</strong>. Please submit an appeal or contact the Examination Administrator for clearance.</>
+                        : 'Your candidate profile requires administrative or biometric verification before examination access is enabled. Please submit a statement or contact the Examination Administrator.'}
                     </span>
                   ) : (
                     <span>
