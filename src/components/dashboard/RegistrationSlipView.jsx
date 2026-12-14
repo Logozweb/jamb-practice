@@ -77,7 +77,7 @@ export const RegistrationSlipView = () => {
 
           {/* Bio Data Details */}
           <div className="md:col-span-3 space-y-3 text-xs">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pb-2 border-b border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-2 border-b border-slate-200">
               <div>
                 <span className="text-slate-500 font-bold uppercase block text-[10px]">Practice ID:</span>
                 <span className="text-sm sm:text-base font-black font-mono text-[#006633]">{currentUser.practiceId || ('SIM-2026-' + (currentUser.regNumber ? currentUser.regNumber.slice(-4) : '7841'))}</span>
@@ -97,7 +97,7 @@ export const RegistrationSlipView = () => {
               <span className="text-sm font-black uppercase text-slate-900">{currentUser.name}</span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pb-2 border-b border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-2 border-b border-slate-200">
               <div>
                 <span className="text-slate-500 font-bold uppercase block text-[10px]">Gender:</span>
                 <span className="font-bold text-slate-900">{currentUser.gender || 'Not Specified'}</span>
@@ -112,7 +112,7 @@ export const RegistrationSlipView = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <span className="text-slate-500 font-bold uppercase block text-[10px]">Email Address:</span>
                 <span className="font-medium text-slate-800">{currentUser.email}</span>

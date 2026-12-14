@@ -246,8 +246,8 @@ export const DashboardView = () => {
     <div className="min-h-screen bg-[#F0F2F5] flex flex-col">
       {/* Top Navbar */}
       <header className="bg-[#004d25] text-white border-b-4 border-amber-400 sticky top-0 z-20 shadow-md">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white p-1 flex items-center justify-center border-2 border-amber-400 shadow flex-shrink-0">
               <svg viewBox="0 0 100 100" className="w-full h-full">
                 <circle cx="50" cy="50" r="45" fill="#006633" stroke="#FFB800" strokeWidth="4" />
@@ -256,21 +256,21 @@ export const DashboardView = () => {
                 <text x="50" y="55" fontSize="11" fontWeight="bold" textAnchor="middle" fill="#006633">CBT</text>
               </svg>
             </div>
-            <div>
-              <div className="text-[9px] sm:text-[10px] uppercase font-bold tracking-widest text-amber-300 leading-none">
+            <div className="min-w-0">
+              <div className="text-[9px] sm:text-[10px] uppercase font-bold tracking-widest text-amber-300 leading-none truncate">
                 Independent UTME CBT Simulator
               </div>
-              <div className="text-xs sm:text-base font-black tracking-tight uppercase leading-snug">
+              <div className="text-xs sm:text-base font-black tracking-tight uppercase leading-snug truncate">
                 Candidate CBT Dashboard
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
             <button
               type="button"
               onClick={() => setIsSupportModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-xs font-black uppercase transition-all shadow-sm"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 sm:px-3 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-[11px] sm:text-xs font-black uppercase transition-all shadow-sm"
               title="Help Desk & Candidate Assistance"
             >
               <HelpCircle className="w-3.5 h-3.5 text-slate-900" />
@@ -412,7 +412,7 @@ export const DashboardView = () => {
           </div>
 
           {/* Quick Exam Access Widget */}
-          <div className="bg-emerald-50/70 border-2 border-emerald-300 rounded-xl p-4 w-full md:w-auto text-center flex flex-col items-center justify-center min-w-[220px]">
+          <div className="bg-emerald-50/70 border-2 border-emerald-300 rounded-xl p-4 w-full md:w-auto text-center flex flex-col items-center justify-center md:min-w-[220px]">
             <Calendar className="w-5 h-5 text-[#006633] mb-1" />
             <div className="text-[10px] uppercase font-bold text-emerald-800 tracking-wider">CBT Practice Access</div>
             <div className="text-sm font-black text-slate-900 mt-0.5">Flexible / Unlimited</div>
@@ -615,55 +615,55 @@ export const DashboardView = () => {
             </div>
           </div>
 
-          {/* Mobile Mode Switcher Tabs (< md) */}
-          <div className="flex md:hidden items-center gap-1 bg-black/25 p-1 rounded-xl border border-white/15 overflow-x-auto z-10 scrollbar-none">
+          {/* Mobile Mode Switcher Tabs (< md) - Clean 2x2 grid without horizontal overflow */}
+          <div className="grid grid-cols-2 md:hidden gap-1.5 bg-black/25 p-1.5 rounded-xl border border-white/15 z-10">
             <button
               type="button"
               onClick={() => setMobileActiveMode('simulation_standard')}
-              className={`flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-black uppercase transition-all whitespace-nowrap text-center flex items-center justify-center gap-1 ${
+              className={`py-2 px-2 rounded-lg text-[11px] font-black uppercase transition-all text-center flex items-center justify-center gap-1 ${
                 mobileActiveMode === 'simulation_standard'
                   ? 'bg-amber-400 text-slate-950 shadow-md'
                   : 'text-emerald-100 hover:text-white'
               }`}
             >
-              <Target className="w-3.5 h-3.5" />
-              <span>Full Mock</span>
+              <Target className="w-3.5 h-3.5 flex-shrink-0" />
+              <span className="truncate">Full Mock</span>
             </button>
             <button
               type="button"
               onClick={() => setMobileActiveMode('practice_standard')}
-              className={`flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-black uppercase transition-all whitespace-nowrap text-center flex items-center justify-center gap-1 ${
+              className={`py-2 px-2 rounded-lg text-[11px] font-black uppercase transition-all text-center flex items-center justify-center gap-1 ${
                 mobileActiveMode === 'practice_standard'
                   ? 'bg-blue-600 text-white shadow-md'
                   : 'text-emerald-100 hover:text-white'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Practice</span>
+              <BookOpen className="w-3.5 h-3.5 flex-shrink-0" />
+              <span className="truncate">Practice</span>
             </button>
             <button
               type="button"
               onClick={() => setMobileActiveMode('simulation_quick')}
-              className={`flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-black uppercase transition-all whitespace-nowrap text-center flex items-center justify-center gap-1 ${
+              className={`py-2 px-2 rounded-lg text-[11px] font-black uppercase transition-all text-center flex items-center justify-center gap-1 ${
                 mobileActiveMode === 'simulation_quick'
                   ? 'bg-emerald-600 text-white shadow-md'
                   : 'text-emerald-100 hover:text-white'
               }`}
             >
-              <Clock className="w-3.5 h-3.5" />
-              <span>Quick Test</span>
+              <Clock className="w-3.5 h-3.5 flex-shrink-0" />
+              <span className="truncate">Quick Test</span>
             </button>
             <button
               type="button"
               onClick={() => setMobileActiveMode('practice_quick')}
-              className={`flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-black uppercase transition-all whitespace-nowrap text-center flex items-center justify-center gap-1 ${
+              className={`py-2 px-2 rounded-lg text-[11px] font-black uppercase transition-all text-center flex items-center justify-center gap-1 ${
                 mobileActiveMode === 'practice_quick'
                   ? 'bg-purple-600 text-white shadow-md'
                   : 'text-emerald-100 hover:text-white'
               }`}
             >
-              <Zap className="w-3.5 h-3.5" />
-              <span>Drill</span>
+              <Zap className="w-3.5 h-3.5 flex-shrink-0" />
+              <span className="truncate">Drill</span>
             </button>
           </div>
 
@@ -721,7 +721,7 @@ export const DashboardView = () => {
                     </>
                   ) : (
                     <>
-                      <span>Commence Full Mock Exam</span>
+                      <span>Full Mock Exam</span>
                       <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
                     </>
                   )}
@@ -875,7 +875,7 @@ export const DashboardView = () => {
                     </>
                   ) : (
                     <>
-                      <span>Begin Timed Sprint (45 Mins)</span>
+                      <span>Begin Timed Sprint</span>
                       <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
                     </>
                   )}
@@ -968,11 +968,11 @@ export const DashboardView = () => {
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
                   <Printer className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <div className="flex items-start sm:items-center justify-between gap-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <h3 className="font-bold text-xs sm:text-sm text-slate-900 uppercase leading-snug">
                     Registration Slip
                   </h3>
-                  <span className="text-[9px] sm:text-[10px] bg-emerald-50 text-emerald-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-emerald-200">
+                  <span className="self-start sm:self-auto text-[9px] sm:text-[10px] bg-emerald-50 text-emerald-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-emerald-200">
                     <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
                     <span>Available</span>
                   </span>
@@ -997,17 +997,17 @@ export const DashboardView = () => {
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
                   <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <div className="flex items-start sm:items-center justify-between gap-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <h3 className="font-bold text-xs sm:text-sm text-slate-900 uppercase leading-snug">
                     CAPS Portal
                   </h3>
                   {status !== 'Approved' ? (
-                    <span className="text-[9px] sm:text-[10px] bg-amber-50 text-amber-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-amber-200">
+                    <span className="self-start sm:self-auto text-[9px] sm:text-[10px] bg-amber-50 text-amber-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-amber-200">
                       <Lock className="w-2.5 h-2.5 text-amber-600" />
                       <span>Clearance Due</span>
                     </span>
                   ) : (
-                    <span className="text-[9px] sm:text-[10px] bg-blue-50 text-blue-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-blue-200">
+                    <span className="self-start sm:self-auto text-[9px] sm:text-[10px] bg-blue-50 text-blue-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-blue-200">
                       <span>Active</span>
                     </span>
                   )}
@@ -1034,21 +1034,21 @@ export const DashboardView = () => {
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
                   <Award className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <div className="flex items-start sm:items-center justify-between gap-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <h3 className="font-bold text-xs sm:text-sm text-slate-900 uppercase leading-snug">
                     Check Results
                   </h3>
                   {status !== 'Approved' ? (
-                    <span className="text-[9px] sm:text-[10px] bg-amber-50 text-amber-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-amber-200">
+                    <span className="self-start sm:self-auto text-[9px] sm:text-[10px] bg-amber-50 text-amber-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-amber-200">
                       <Lock className="w-2.5 h-2.5 text-amber-600" />
                       <span>Clearance Due</span>
                     </span>
                   ) : latestScore ? (
-                    <span className="text-[9px] sm:text-[10px] bg-emerald-50 text-emerald-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-emerald-200">
+                    <span className="self-start sm:self-auto text-[9px] sm:text-[10px] bg-emerald-50 text-emerald-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-emerald-200">
                       <span>Score: {latestScore}/400</span>
                     </span>
                   ) : (
-                    <span className="text-[9px] sm:text-[10px] bg-purple-50 text-purple-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-purple-200">
+                    <span className="self-start sm:self-auto text-[9px] sm:text-[10px] bg-purple-50 text-purple-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 border border-purple-200">
                       <span>Ready</span>
                     </span>
                   )}
@@ -1073,11 +1073,11 @@ export const DashboardView = () => {
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
                   <Building className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <div className="flex items-start sm:items-center justify-between gap-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <h3 className="font-bold text-xs sm:text-sm text-slate-900 uppercase leading-snug">
                     Choices &amp; O'Level
                   </h3>
-                  <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  <span className="self-start sm:self-auto text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 sm:gap-1 flex-shrink-0 bg-emerald-50 text-emerald-800 border border-emerald-200">
                     <span>4 Choices Verified</span>
                   </span>
                 </div>
@@ -1096,12 +1096,12 @@ export const DashboardView = () => {
         </div>
 
         {/* Registered 4 Subjects Overview */}
-        <div className="bg-white rounded-xl border border-slate-300 p-5 shadow-sm">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
+        <div className="bg-white rounded-xl border border-slate-300 p-4 sm:p-5 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-200 mb-3">
             <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
               Registered UTME 4-Subject Combination
             </h3>
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
                 isSubjectLimitReached
                   ? 'bg-rose-50 text-rose-800 border-rose-300'

@@ -252,8 +252,8 @@ export const ResultSlip = () => {
         </div>
       )}
 
-      {/* Top Action Bar (hidden when printing) - 4 Buttons strictly aligned on a single line */}
-      <div className="max-w-4xl w-full mb-4 grid grid-cols-4 gap-2 sm:gap-3 no-print">
+      {/* Top Action Bar (hidden when printing) - 2x2 on mobile, 4 columns on sm+ */}
+      <div className="max-w-4xl w-full mb-4 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 no-print">
         <button
           onClick={() => setPhase('dashboard')}
           className="w-full h-11 flex items-center justify-center gap-1.5 px-2 sm:px-3 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold text-[11px] sm:text-xs uppercase tracking-wider shadow-sm hover:shadow transition-all whitespace-nowrap active:scale-95"
@@ -598,7 +598,43 @@ export const ResultSlip = () => {
             Subject Performance Breakdown
           </h2>
 
-          <div className="border border-slate-300 rounded-xl overflow-hidden shadow-sm">
+          {/* Mobile Card Breakdown (< sm) - Readable without horizontal scroll */}
+          <div className="sm:hidden space-y-2.5 mb-3">
+            {subjectBreakdown.map((item) => (
+              <div key={item.subjectId} className="border border-slate-300 rounded-xl p-3 bg-slate-50/70 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-xs text-slate-900 uppercase">{item.subjectName}</span>
+                  <span className="font-mono font-black text-sm text-[#006633]">
+                    {item.scaledScore ?? item.score ?? 0}<span className="text-[10px] text-slate-500">/100</span>
+                  </span>
+                </div>
+                <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] font-mono">
+                  <div className="bg-white rounded p-1.5 border border-slate-200">
+                    <div className="text-slate-400 uppercase text-[9px]">Qns</div>
+                    <div className="font-bold text-slate-800">{item.totalQuestions}</div>
+                  </div>
+                  <div className="bg-emerald-50 rounded p-1.5 border border-emerald-200">
+                    <div className="text-emerald-700 uppercase text-[9px]">Right</div>
+                    <div className="font-bold text-emerald-800">{item.correctCount}</div>
+                  </div>
+                  <div className="bg-rose-50 rounded p-1.5 border border-rose-200">
+                    <div className="text-rose-700 uppercase text-[9px]">Wrong</div>
+                    <div className="font-bold text-rose-800">{item.wrongCount}</div>
+                  </div>
+                  <div className="bg-white rounded p-1.5 border border-slate-200">
+                    <div className="text-slate-400 uppercase text-[9px]">Skip</div>
+                    <div className="font-bold text-slate-600">{item.unansweredCount}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+            <div className="border-2 border-[#006633] rounded-xl p-3 bg-emerald-50 flex items-center justify-between">
+              <span className="font-black text-xs uppercase text-slate-900">Total Aggregate</span>
+              <span className="font-mono font-black text-base text-[#006633]">{aggregateScore} / 400</span>
+            </div>
+          </div>
+
+          <div className="hidden sm:block border border-slate-300 rounded-xl overflow-x-auto shadow-sm">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="bg-[#006633] text-white font-bold uppercase text-[11px]">
                 <tr>

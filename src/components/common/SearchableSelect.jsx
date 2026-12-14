@@ -103,7 +103,7 @@ export const SearchableSelect = ({
 
       {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute z-50 left-0 right-0 mt-1 bg-white rounded-xl shadow-2xl border border-slate-300 overflow-hidden animate-in fade-in duration-100 flex flex-col max-h-80 w-full min-w-[280px]">
+        <div className="absolute z-50 left-0 right-0 mt-1 bg-white rounded-xl shadow-2xl border border-slate-300 overflow-hidden animate-in fade-in duration-100 flex flex-col max-h-80 w-full min-w-0 sm:min-w-[280px]">
           {/* Search Header */}
           <div className="p-2.5 bg-slate-50 border-b border-slate-200 space-y-2">
             <div className="relative">

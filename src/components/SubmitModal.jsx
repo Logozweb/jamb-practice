@@ -62,31 +62,31 @@ export const SubmitModal = () => {
             Subject Attempt Summary
           </div>
 
-          <div className="border border-slate-200 rounded-lg overflow-hidden mb-4">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-slate-100 text-slate-700 font-bold uppercase text-[11px] border-b border-slate-200">
+          <div className="border border-slate-200 rounded-lg overflow-x-auto mb-4">
+            <table className="w-full text-left text-[11px] sm:text-sm">
+              <thead className="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] sm:text-[11px] border-b border-slate-200">
                 <tr>
-                  <th className="p-2.5">Subject</th>
-                  <th className="p-2.5 text-center">Total</th>
-                  <th className="p-2.5 text-center text-emerald-700">Answered</th>
-                  <th className="p-2.5 text-center text-rose-700">Unanswered</th>
+                  <th className="p-2 sm:p-2.5">Subject</th>
+                  <th className="p-2 sm:p-2.5 text-center">Total</th>
+                  <th className="p-2 sm:p-2.5 text-center text-emerald-700">Ans.</th>
+                  <th className="p-2 sm:p-2.5 text-center text-rose-700">Unans.</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {subjectStats.map(stat => (
                   <tr key={stat.subId} className="hover:bg-slate-50">
-                    <td className="p-2.5 font-bold text-slate-800">{stat.name}</td>
-                    <td className="p-2.5 text-center font-mono">{stat.totalQ}</td>
-                    <td className="p-2.5 text-center font-mono font-bold text-emerald-600 bg-emerald-50/50">{stat.answered}</td>
-                    <td className="p-2.5 text-center font-mono font-bold text-rose-600 bg-rose-50/50">{stat.unanswered}</td>
+                    <td className="p-2 sm:p-2.5 font-bold text-slate-800">{stat.name}</td>
+                    <td className="p-2 sm:p-2.5 text-center font-mono">{stat.totalQ}</td>
+                    <td className="p-2 sm:p-2.5 text-center font-mono font-bold text-emerald-600 bg-emerald-50/50">{stat.answered}</td>
+                    <td className="p-2 sm:p-2.5 text-center font-mono font-bold text-rose-600 bg-rose-50/50">{stat.unanswered}</td>
                   </tr>
                 ))}
                 {/* Total Row */}
                 <tr className="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-300">
-                  <td className="p-2.5 uppercase">Grand Total</td>
-                  <td className="p-2.5 text-center font-mono">{totalQuestionsOverall}</td>
-                  <td className="p-2.5 text-center font-mono text-emerald-700">{totalAnsweredOverall}</td>
-                  <td className="p-2.5 text-center font-mono text-rose-700">{totalUnansweredOverall}</td>
+                  <td className="p-2 sm:p-2.5 uppercase">Total</td>
+                  <td className="p-2 sm:p-2.5 text-center font-mono">{totalQuestionsOverall}</td>
+                  <td className="p-2 sm:p-2.5 text-center font-mono text-emerald-700">{totalAnsweredOverall}</td>
+                  <td className="p-2 sm:p-2.5 text-center font-mono text-rose-700">{totalUnansweredOverall}</td>
                 </tr>
               </tbody>
             </table>

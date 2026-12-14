@@ -513,12 +513,12 @@ export const RegisterWizard = () => {
                 <div className="w-10 h-10 rounded-full bg-[#006633] text-white flex items-center justify-center shadow flex-shrink-0 mt-0.5">
                   <Mail className="w-5 h-5" />
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <h3 className="text-xs font-black uppercase text-[#006633] tracking-wider">
                       Verification Code Dispatched
                     </h3>
-                    <span className="text-[10px] text-emerald-800 font-mono font-bold bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200">
+                    <span className="text-[10px] text-emerald-800 font-mono font-bold bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 whitespace-nowrap flex-shrink-0">
                       via {deliveryProvider || 'Email'}
                     </span>
                   </div>
@@ -526,7 +526,7 @@ export const RegisterWizard = () => {
                     A 6-digit verification code has been dispatched to your email address:
                   </p>
                   <div className="mt-1">
-                    <span className="text-xs font-mono font-bold text-slate-900 bg-white border border-emerald-200 px-2.5 py-1 rounded inline-block shadow-xs">
+                    <span className="text-xs font-mono font-bold text-slate-900 bg-white border border-emerald-200 px-2.5 py-1 rounded inline-block shadow-xs max-w-full break-all">
                       {email}
                     </span>
                   </div>
@@ -669,7 +669,7 @@ export const RegisterWizard = () => {
                       }`}>
                         {isPassed ? <Check className="w-4 h-4 stroke-[3]" /> : step}
                       </div>
-                      <span className={`text-[10px] font-bold uppercase tracking-wider ${
+                      <span className={`text-[10px] font-bold uppercase tracking-wider text-center leading-tight px-1 ${
                         isActive ? 'text-[#006633]' : isPassed ? 'text-emerald-700' : 'text-slate-400'
                       }`}>
                         {label}
@@ -686,7 +686,7 @@ export const RegisterWizard = () => {
                 <div className="space-y-4 animate-in fade-in">
                   {/* 0. Passport Photograph Upload */}
                   <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex items-center justify-between">
+                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex flex-wrap items-center justify-between gap-1">
                       <span>Candidate Passport Photograph</span>
                       <span className="text-[10px] text-emerald-800 font-semibold">(Practice Portal Profile)</span>
                     </label>
@@ -1100,7 +1100,7 @@ export const RegisterWizard = () => {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                       {AVAILABLE_SUBJECTS.map((sub) => {
                         const isSelected = selectedSubjects.includes(sub.id);
 
@@ -1109,7 +1109,7 @@ export const RegisterWizard = () => {
                             type="button"
                             key={sub.id}
                             onClick={() => handleToggleSubject(sub.id)}
-                            className={`p-2 rounded-lg border text-left transition-all flex items-center justify-between text-xs ${
+                            className={`p-2.5 rounded-lg border text-left transition-all flex items-center justify-between gap-2 text-xs min-w-0 ${
                               isSelected
                                 ? 'bg-emerald-50 border-[#006633] text-[#006633] font-bold shadow-sm'
                                 : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
