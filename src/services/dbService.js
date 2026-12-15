@@ -151,15 +151,31 @@ export async function apiDeleteCandidate(id) {
 }
 
 export async function apiLoginCandidate(emailOrReg, password) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch('/api/auth/candidate/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ emailOrReg, password })
+      body: JSON.stringify({ emailOrReg, password }),
+      signal: controller.signal
     });
-    return await res.json();
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return {
+        success: false,
+        error: `Server temporarily unavailable (HTTP ${res.status}). Please try again in a moment.`
+      };
+    }
   } catch (err) {
-    return { success: false, error: 'Database network error. Please try again.' };
+    if (err?.name === 'AbortError') {
+      return { success: false, error: 'Login request timed out. Please check your connection and try again.' };
+    }
+    return { success: false, error: 'Unable to reach the server. Please check your internet connection and try again.' };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -227,13 +243,25 @@ export async function apiGetAdmins() {
 }
 
 export async function apiLoginAdmin(email, password) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch('/api/auth/admin/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password }),
+      signal: controller.signal
     });
-    const data = await res.json();
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      return {
+        success: false,
+        error: `Server temporarily unavailable (HTTP ${res.status}). Please try again in a moment.`
+      };
+    }
     if (data.success && data.token) {
       try {
         localStorage.setItem('jamb_admin_token', data.token);
@@ -241,7 +269,12 @@ export async function apiLoginAdmin(email, password) {
     }
     return data;
   } catch (err) {
-    return { success: false, error: 'Database network connection error.' };
+    if (err?.name === 'AbortError') {
+      return { success: false, error: 'Admin login request timed out. Please try again.' };
+    }
+    return { success: false, error: 'Unable to reach the admin server. Please check your connection and try again.' };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

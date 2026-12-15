@@ -505,9 +505,11 @@ export const ExamProvider = ({ children }) => {
           localStorage.setItem('jamb_active_admin_id', remote.admin.id);
           localStorage.setItem(ADMIN_ACTIVITY_KEY, String(Date.now()));
         } catch (e) {}
-        await refreshCandidates();
         setPhase('admin');
+        refreshCandidates().catch(() => {});
         return { success: true };
+      } else if (remote && remote.error) {
+        return { success: false, error: remote.error };
       }
     } catch (err) {
       console.warn('Remote admin authentication exception, checking local state:', err);
@@ -761,8 +763,8 @@ export const ExamProvider = ({ children }) => {
         setSelectedSubjectIds(sanitized.selectedSubjects || ['english', 'biology', 'chemistry', 'physics']);
         setPhase('dashboard');
         return { success: true };
-      } else if (remote.error && !remote.error.toLowerCase().includes('network')) {
-        // Explicit rejection from database (invalid credentials, blocked account, etc.)
+      } else if (remote && remote.error) {
+        // Return explicit server, rate-limit, timeout, or connectivity error
         return { success: false, error: remote.error };
       }
     } catch (err) {

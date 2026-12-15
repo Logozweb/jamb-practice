@@ -1,26 +1,35 @@
 import React, { useState } from 'react';
 import { useExam } from '../../context/ExamContext';
 import { ForgotPasswordModal } from '../modals/ForgotPasswordModal';
-import { Lock, Mail, ShieldCheck, ArrowRight, Info, CheckCircle2, UserPlus } from 'lucide-react';
+import { Lock, Mail, ShieldCheck, ArrowRight, Info, CheckCircle2, UserPlus, Loader2 } from 'lucide-react';
 
 export const LoginView = () => {
   const { login, setPhase, setIsDisclaimerOpen } = useExam();
   const [emailOrReg, setEmailOrReg] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
   const [resetSuccessNotice, setResetSuccessNotice] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!emailOrReg || !password) {
       setError('Please provide your Email/Registration Number and Password.');
       return;
     }
     setError('');
-    const result = await login(emailOrReg, password);
-    if (!result.success) {
-      setError(result.error);
+    setIsSubmitting(true);
+    try {
+      const result = await login(emailOrReg, password);
+      if (!result.success) {
+        setError(result.error);
+      }
+    } catch (err) {
+      setError('Unable to sign in right now. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -131,10 +140,20 @@ export const LoginView = () => {
 
             <button
               type="submit"
-              className="w-full py-3 bg-[#006633] hover:bg-[#00552b] text-white font-black text-xs uppercase tracking-wider rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+              disabled={isSubmitting}
+              className="w-full py-3 bg-[#006633] hover:bg-[#00552b] disabled:bg-emerald-800 disabled:opacity-80 text-white font-black text-xs uppercase tracking-wider rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed active:scale-95"
             >
-              <span>Login to Candidate Dashboard</span>
-              <ArrowRight className="w-4 h-4" />
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Signing In...</span>
+                </>
+              ) : (
+                <>
+                  <span>Login to Candidate Dashboard</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </button>
           </form>
 

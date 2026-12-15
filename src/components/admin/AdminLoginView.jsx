@@ -1,26 +1,35 @@
 import React, { useState } from 'react';
 import { useExam } from '../../context/ExamContext';
 import { ForgotPasswordModal } from '../modals/ForgotPasswordModal';
-import { Lock, Mail, ShieldCheck, ArrowRight, ArrowLeft, Info, CheckCircle2 } from 'lucide-react';
+import { Lock, Mail, ShieldCheck, ArrowRight, ArrowLeft, Info, CheckCircle2, Loader2 } from 'lucide-react';
 
 export const AdminLoginView = () => {
   const { adminLogin, setPhase, setIsDisclaimerOpen } = useExam();
   const [email, setEmail] = useState('hello@pauladisa.com');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isForgotOpen, setIsForgotOpen] = useState(false);
   const [resetSuccessNotice, setResetSuccessNotice] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!email || !password) {
       setError('Please enter your Administrator Email and Password.');
       return;
     }
     setError('');
-    const res = await adminLogin(email, password);
-    if (!res.success) {
-      setError(res.error);
+    setIsSubmitting(true);
+    try {
+      const res = await adminLogin(email, password);
+      if (!res.success) {
+        setError(res.error);
+      }
+    } catch (err) {
+      setError('Unable to reach the admin authentication server. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -112,10 +121,20 @@ export const AdminLoginView = () => {
 
             <button
               type="submit"
-              className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider rounded-lg shadow transition-all flex items-center justify-center gap-2"
+              disabled={isSubmitting}
+              className="w-full py-3 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-700 disabled:opacity-80 text-white font-black text-xs uppercase tracking-wider rounded-lg shadow transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed active:scale-95"
             >
-              <span>Access Administrator Console</span>
-              <ArrowRight className="w-4 h-4" />
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Authenticating...</span>
+                </>
+              ) : (
+                <>
+                  <span>Access Administrator Console</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </button>
           </form>
 
